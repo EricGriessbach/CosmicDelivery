@@ -1,0 +1,395 @@
+/* ============================================================
+   COSMIC DELIVERY — layout & theme
+   ============================================================ */
+
+:root {
+    --accent: #0f8;
+    --accent-dim: #0a6;
+    --bg: #05060a;
+    --panel-bg: rgba(14, 18, 28, 0.92);
+    --panel-border: #1d6b4f;
+    --text: #e6e9ef;
+    --text-dim: #94a0b0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    min-height: 100vh;
+    overflow: hidden; /* no page scroll — everything fits the viewport */
+}
+
+h1, h2, h3, h4 { margin: 0; }
+
+/* ============================================================
+   INSTRUCTION / START SCREEN
+   ============================================================ */
+#instructions-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background:
+        radial-gradient(circle at 30% 20%, rgba(0, 255, 136, 0.08), transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(43, 130, 201, 0.10), transparent 45%),
+        #05060a;
+    overflow-y: auto;
+}
+
+#instructions-screen.hidden { display: none; }
+
+.briefing-card {
+    max-width: 680px;
+    width: 100%;
+    background: rgba(8, 12, 20, 0.85);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    box-shadow: 0 0 40px rgba(0, 255, 136, 0.15), inset 0 0 60px rgba(0, 0, 0, 0.4);
+    padding: 36px 44px;
+    text-align: center;
+}
+
+.briefing-card h1 {
+    color: var(--accent);
+    font-size: 2.6em;
+    letter-spacing: 3px;
+    text-shadow: 0 0 18px rgba(0, 255, 136, 0.7);
+    margin-bottom: 6px;
+}
+
+.briefing-card h2 {
+    color: var(--text-dim);
+    font-size: 1.05em;
+    font-weight: 600;
+    letter-spacing: 4px;
+    margin-bottom: 22px;
+}
+
+.briefing-card p {
+    line-height: 1.6;
+    margin: 0 0 14px;
+    color: var(--text);
+}
+
+.briefing-card .highlight { color: var(--accent); font-weight: 600; }
+.briefing-card .warning { color: #f55; font-weight: 700; }
+.briefing-card .mission-count { font-weight: 700; margin-top: 18px; }
+
+#startButton {
+    margin-top: 26px;
+    padding: 16px 44px;
+    font-size: 1.25em;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), #0bd);
+    color: #021;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 0 22px rgba(0, 255, 136, 0.5);
+    transition: transform 0.15s ease, box-shadow 0.25s ease;
+}
+#startButton:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 34px rgba(0, 255, 200, 0.8);
+}
+
+/* ============================================================
+   MAIN GAME LAYOUT (3 columns, fills the viewport)
+   ============================================================ */
+#app { display: none; }
+#app.active {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+    height: 100vh;
+    padding: 12px;
+}
+
+#left-panel,
+#right-panel {
+    flex: 0 0 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+#left-panel { width: 240px; }
+#right-panel { width: 380px; }
+
+/* When the performance map is toggled off, hide the right column and let
+   the game reclaim the freed space (reserved-w drops by 380 + one 12px gap). */
+#app.map-hidden #right-panel { display: none; }
+#app.map-hidden #game-container { --reserved-w: 276px; }
+
+#stage {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Game container keeps the 1400:900 aspect ratio and scales to be the
+   largest box that fits the space left between the two side panels.
+   Reserved horizontal space = left(240) + right(380) + app padding(24)
+   + 2 gaps(24) = 668px. Reserved vertical space = app padding(24). */
+#game-container {
+    position: relative;
+    --reserved-w: 668px;
+    --reserved-h: 24px;
+    width:  min(calc((100vh - var(--reserved-h)) * 1400 / 900), calc(100vw - var(--reserved-w)));
+    height: min(100vh - var(--reserved-h), calc((100vw - var(--reserved-w)) * 900 / 1400));
+    border: 1px solid #2a3346;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+}
+
+/* ============================================================
+   IN-GAME UI (overlays on the canvas)
+   ============================================================ */
+#ui-controls {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 6px 12px;
+    border-radius: 6px;
+    z-index: 10;
+}
+
+#resetButton {
+    padding: 8px 15px;
+    font-size: 0.95em;
+    cursor: pointer;
+    background-color: #2c3e66;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+}
+#resetButton:hover { background-color: #3b549a; }
+#resetButton:disabled { background-color: #2a2f3a; color: #667; cursor: not-allowed; }
+
+#message { font-size: 1.05em; font-weight: bold; margin: 0; }
+.success { color: var(--accent); text-shadow: 0 0 6px var(--accent); }
+.failure { color: #f55; text-shadow: 0 0 6px #f55; }
+
+#gravity-controls {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 8px 12px;
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    z-index: 10;
+    color: var(--text);
+}
+#gravity-controls label { font-size: 0.85em; }
+#gravitySlider { cursor: pointer; width: 120px; }
+#gravityValue { font-weight: bold; min-width: 30px; text-align: right; }
+
+/* ============================================================
+   SHARED PANEL CARD STYLING
+   ============================================================ */
+#side-panel,
+#performance-plot-container {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    box-shadow: 0 0 14px rgba(0, 0, 0, 0.5);
+    padding: 16px;
+    color: var(--text);
+}
+
+/* ---- Experimenter side panel ---- */
+#side-panel { font-size: 0.85em; }
+
+#side-panel h3 {
+    color: var(--accent);
+    font-size: 1.05em;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    text-shadow: 0 0 6px rgba(0, 255, 136, 0.4);
+}
+#side-panel h4 { color: var(--accent); font-size: 0.95em; margin-bottom: 8px; }
+
+#side-panel .option-group {
+    border-top: 1px solid #232c3c;
+    padding-top: 12px;
+    margin-top: 12px;
+}
+#side-panel .option-group:first-of-type {
+    border-top: none; padding-top: 0; margin-top: 0;
+}
+
+#side-panel label.toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+#side-panel .sub-controls { margin-top: 12px; padding-left: 2px; }
+
+#side-panel .control-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    margin-bottom: 11px;
+}
+#side-panel .control-row label { font-size: 0.85em; color: var(--text-dim); }
+#side-panel .control-row input[type="range"] { width: 100%; cursor: pointer; accent-color: var(--accent); }
+#side-panel .control-row input[type="number"] {
+    width: 72px;
+    background: #0b0f18;
+    color: var(--text);
+    border: 1px solid #2a3346;
+    border-radius: 4px;
+    padding: 3px 5px;
+}
+
+#side-panel .sub-heading {
+    color: var(--accent);
+    font-size: 0.78em;
+    margin: 4px 0 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+#side-panel .hint { font-size: 0.75em; color: var(--text-dim); margin: 4px 0 0; }
+#side-panel hr { border: none; border-top: 1px solid #232c3c; margin: 12px 0; }
+
+#side-panel input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; }
+
+#launchButton {
+    width: 100%;
+    padding: 9px;
+    font-size: 1em;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), #0bd);
+    color: #021;
+    border: none;
+    border-radius: 5px;
+    transition: filter 0.2s ease;
+}
+#launchButton:hover { filter: brightness(1.1); }
+#launchButton:disabled {
+    background: #243a30; color: #5a7; cursor: not-allowed; filter: none;
+}
+
+#scrambleButton {
+    width: 100%;
+    padding: 9px;
+    font-size: 0.95em;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: #5a3fa0;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    transition: background-color 0.2s ease;
+}
+#scrambleButton:hover { background-color: #7150c5; }
+
+/* ---- Performance map panel ---- */
+#performance-plot-container { text-align: center; }
+#performance-plot-container h2 {
+    color: var(--text);
+    font-size: 1.15em;
+    margin-bottom: 8px;
+}
+#performance-plot-container > p {
+    font-size: 0.82em;
+    color: var(--text-dim);
+    margin: 0 0 14px;
+    line-height: 1.4;
+}
+
+#plot-canvas-wrapper {
+    position: relative;
+    display: block;
+    background-color: #181c26;
+    border: 1px solid #2a3346;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 14px;
+}
+#performancePlotCanvas { display: block; width: 100%; height: auto; border-radius: 4px; }
+
+.plot-status-message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0, 0, 0, 0.75);
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 5px;
+    font-weight: bold;
+    z-index: 30;
+    display: none;
+}
+
+#generatePlotButton {
+    width: 100%;
+    padding: 11px;
+    font-size: 0.95em;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: #0a6faa;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+#generatePlotButton:hover { background-color: #1690cf; }
+#generatePlotButton:disabled { background-color: #2a2f3a; color: #667; cursor: not-allowed; }
+
+#clearPlotButton {
+    width: 100%;
+    margin-top: 8px;
+    padding: 9px;
+    font-size: 0.9em;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: transparent;
+    color: #9fb3c8;
+    border: 1px solid #34506a;
+    border-radius: 6px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+#clearPlotButton:hover { background-color: #1b2a3a; color: #cfe0f0; }
+
+/* ---- Thin neon scrollbars for the side columns ---- */
+#left-panel::-webkit-scrollbar,
+#right-panel::-webkit-scrollbar { width: 8px; }
+#left-panel::-webkit-scrollbar-thumb,
+#right-panel::-webkit-scrollbar-thumb {
+    background: #1d6b4f; border-radius: 4px;
+}
+#left-panel::-webkit-scrollbar-track,
+#right-panel::-webkit-scrollbar-track { background: transparent; }

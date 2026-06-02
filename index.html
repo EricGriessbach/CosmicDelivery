@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COSMIC DELIVERY</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ============ INSTRUCTION / START SCREEN ============ -->
+    <div id="instructions-screen">
+        <div class="briefing-card">
+            <h1>COSMIC DELIVERY</h1>
+            <h2>MISSION BRIEFING</h2>
+            <p>Earth is in desperate need of vital resources that have drifted into space. As the lone recovery specialist, your mission is critical: guide these precious resources safely back to Earth!</p>
+            <p>With precision and skill, you must calculate the perfect trajectory to <span class="highlight">push each resource past celestial bodies</span> and through the void of space. Apply just the right angle and velocity to land them on Earth's surface.</p>
+            <p><span class="warning">Be warned:</span> resources are lost forever if they crash into other planets or drift into the endless abyss of deep space.</p>
+            <p class="mission-count">Each mission consists of 20 resources waiting to be recovered. Earth's future depends on how many you can successfully deliver home!</p>
+            <button id="startButton">Start Mission</button>
+        </div>
+    </div>
+
+    <!-- ============ MAIN GAME LAYOUT ============ -->
+    <div id="app">
+
+        <!-- LEFT: Experimenter options -->
+        <aside id="left-panel">
+            <div id="side-panel">
+                <h3>Experimenter Options</h3>
+
+                <div class="option-group">
+                    <label class="toggle">
+                        <input type="checkbox" id="launchModeToggle"> Angle/Speed launch mode
+                    </label>
+                    <div id="launch-controls" class="sub-controls" style="display: none;">
+                        <div class="control-row">
+                            <label for="angleSlider">Angle (°)</label>
+                            <input type="range" id="angleSlider" min="0" max="360" step="1" value="90">
+                            <input type="number" id="angleNumber" min="0" max="360" step="1" value="90">
+                        </div>
+                        <div class="control-row">
+                            <label for="speedSlider">Speed</label>
+                            <input type="range" id="speedSlider" min="0" max="15" step="0.1" value="6">
+                            <input type="number" id="speedNumber" min="0" max="15" step="0.1" value="6">
+                        </div>
+                        <button id="launchButton">Launch</button>
+
+                        <hr>
+                        <p class="sub-heading">Noise (Gaussian, added on launch)</p>
+                        <div class="control-row">
+                            <label for="angleSdSlider">Angle SD (°)</label>
+                            <input type="range" id="angleSdSlider" min="0" max="90" step="1" value="0">
+                            <input type="number" id="angleSdNumber" min="0" max="90" step="1" value="0">
+                        </div>
+                        <div class="control-row">
+                            <label for="speedSdSlider">Speed SD</label>
+                            <input type="range" id="speedSdSlider" min="0" max="10" step="0.1" value="0">
+                            <input type="number" id="speedSdNumber" min="0" max="10" step="0.1" value="0">
+                        </div>
+                        <div class="control-row">
+                            <label for="corrSlider">Correlation (ρ)</label>
+                            <input type="range" id="corrSlider" min="-1" max="1" step="0.05" value="0">
+                            <input type="number" id="corrNumber" min="-1" max="1" step="0.05" value="0">
+                        </div>
+                        <p class="hint">Speed is never negative (clamped at 0).</p>
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <label class="toggle">
+                        <input type="checkbox" id="clubModeToggle"> Club mode (double pendulum)
+                    </label>
+                    <div id="club-controls" class="sub-controls" style="display: none;">
+                        <div class="control-row">
+                            <label for="clubLink1Slider">Upper link length</label>
+                            <input type="range" id="clubLink1Slider" min="40" max="260" step="5" value="90">
+                            <input type="number" id="clubLink1Number" min="40" max="260" step="5" value="90">
+                        </div>
+                        <div class="control-row">
+                            <label for="clubLink2Slider">Lower link length</label>
+                            <input type="range" id="clubLink2Slider" min="40" max="260" step="5" value="70">
+                            <input type="number" id="clubLink2Number" min="40" max="260" step="5" value="70">
+                        </div>
+                        <div class="control-row">
+                            <label for="clubJoint1Slider">Shoulder range (±°)</label>
+                            <input type="range" id="clubJoint1Slider" min="0" max="180" step="5" value="70">
+                            <input type="number" id="clubJoint1Number" min="0" max="180" step="5" value="70">
+                        </div>
+                        <div class="control-row">
+                            <label for="clubJoint2Slider">Elbow range (±°)</label>
+                            <input type="range" id="clubJoint2Slider" min="0" max="180" step="5" value="120">
+                            <input type="number" id="clubJoint2Number" min="0" max="180" step="5" value="120">
+                        </div>
+                        <p class="hint">Move the mouse to swing the club; strike the resource with the white tip. The club floats freely (only your hand + momentum). Joint ranges limit rotation so it moves like an arm — lower ranges force more deliberate, boxy movements; 180° ≈ free swing.</p>
+                    </div>
+                </div>
+
+                <div class="option-group">
+                    <h4>Scenario</h4>
+                    <div class="control-row">
+                        <label for="planetCountSlider">Number of asteroids</label>
+                        <input type="range" id="planetCountSlider" min="0" max="12" step="1" value="5">
+                        <input type="number" id="planetCountNumber" min="0" max="12" step="1" value="5">
+                    </div>
+                    <button id="scrambleButton">Scramble positions</button>
+                    <p class="hint">Randomizes the resource, asteroids and Earth without overlaps; Earth stays well clear of the resource.</p>
+                </div>
+
+                <div class="option-group">
+                    <h4>Visible information</h4>
+                    <label class="toggle"><input type="checkbox" id="showAsteroidsToggle" checked> Show asteroids</label>
+                    <label class="toggle"><input type="checkbox" id="showEarthToggle" checked> Show Earth</label>
+                    <label class="toggle"><input type="checkbox" id="showPathToggle" checked> Show flight path</label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- CENTER: Game canvas -->
+        <main id="stage">
+            <div id="game-container">
+                <canvas id="gameCanvas"></canvas>
+
+                <!-- UI Elements -->
+                <div id="ui-controls" style="display: none;">
+                    <button id="resetButton">Reset Trial</button>
+                    <p id="message"></p>
+                </div>
+                <div id="gravity-controls" style="display: none;">
+                    <label for="gravitySlider">Gravity:</label>
+                    <input type="range" id="gravitySlider" min="0" max="10" step="0.5" value="5">
+                    <span id="gravityValue">5</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- RIGHT: Performance map -->
+        <aside id="right-panel">
+            <div id="performance-plot-container">
+                <h2>Performance Map</h2>
+                <p>Simulated outcome for each kick angle (0° right, 90° up) and velocity (center = low, edge = high).</p>
+                <div id="plot-canvas-wrapper">
+                    <canvas id="performancePlotCanvas" width="400" height="400"></canvas>
+                    <p id="plotStatus" class="plot-status-message"></p>
+                </div>
+                <button id="generatePlotButton">Generate / Update Map</button>
+                <button id="clearPlotButton">Clear Map</button>
+                <p class="hint">Click anywhere on the map to launch the resource at that angle &amp; speed (center = low speed, edge = high). Clear Map resets it to the empty state.</p>
+            </div>
+        </aside>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
